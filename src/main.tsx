@@ -6,6 +6,7 @@ import { queryClient } from './lib/query-client';
 import App from './App';
 import './index.css';
 import { setupMockApi } from './lib/mock-handlers';
+import ErrorBoundary from './components/ErrorBoundary';
 
 if (import.meta.env.DEV) {
   setupMockApi();
@@ -13,10 +14,12 @@ if (import.meta.env.DEV) {
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <QueryClientProvider client={queryClient}>
-      <BrowserRouter>
-        <App />
-      </BrowserRouter>
-    </QueryClientProvider>
+    <ErrorBoundary>
+      <QueryClientProvider client={queryClient}>
+        <BrowserRouter>
+          <App />
+        </BrowserRouter>
+      </QueryClientProvider>
+    </ErrorBoundary>
   </StrictMode>,
 );

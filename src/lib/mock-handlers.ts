@@ -1,5 +1,5 @@
 import { mockProjects } from './mock-data';
-import type { ProjectMetadata, UploadItem, GeneratedMaterial } from '../types/project';
+import type { ProjectMetadata, UploadItem, GeneratedMaterial, MeetingSession } from '../types/project';
 
 const STORAGE_KEY = 'workshop_ai_projects';
 
@@ -17,6 +17,28 @@ function save(projects: ProjectMetadata[]) {
 }
 
 const projects = load();
+
+const mockMeetings: MeetingSession[] = [
+  {
+    id: 'mtg-001',
+    projectId: 'proj-ehmi-001',
+    platform: 'zoom',
+    url: 'https://zoom.us/j/1234567890',
+    title: 'eHMI Co-Design Session 1',
+    status: 'completed',
+    transcript: [
+      { timestamp: '00:02:15', speaker: 'Moderator', text: 'Welcome everyone. Today we are co-designing eHMI for autonomous vehicles.' },
+      { timestamp: '00:05:30', speaker: 'Participant A', text: 'As a pedestrian, I need to know if the car sees me before I cross.' },
+      { timestamp: '00:08:45', speaker: 'Participant B', text: 'The projection on the ground is really helpful. I felt safe immediately.' },
+      { timestamp: '00:12:20', speaker: 'Participant C', text: 'But what happens when it rains? The projection disappears.' },
+      { timestamp: '00:15:10', speaker: 'Participant D', text: 'I think a combination of light and sound would work best for cyclists.' },
+      { timestamp: '00:19:40', speaker: 'Participant E', text: 'Color coding is intuitive, but color-blind people need other cues too.' },
+      { timestamp: '00:23:55', speaker: 'Moderator', text: 'Great points. Let us move to the next activity.' },
+      { timestamp: '00:28:10', speaker: 'Participant A', text: 'Can we test the eye-contact display concept? I think it would build trust.' },
+    ],
+    sentiment: 0.68,
+  },
+];
 
 // Simulate preprocessing: transition each pending upload through processing → completed
 function simulatePreprocessing(projectId: string) {
@@ -463,6 +485,13 @@ export function setupMockApi() {
         save(projects);
       }
       return mkRes({ ok: true });
+    }
+
+    // GET /api/meetings/:id
+    const meetingMatch = url.match(/\/api\/meetings\/(mtg-[^/]+)$/);
+    if (meetingMatch && method === 'GET') {
+      const m = mockMeetings.find((m) => m.id === meetingMatch[1]);
+      return m ? mkRes(m) : mkRes({ message: 'Not found' }, 404);
     }
 
     // Fallback
